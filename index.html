@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grain Fall</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/panel.mjs"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1>Grain Fall</h1>
+  <div class="files"><button id="save">Save run</button><label class="file" for="open">Open run</label><input id="open" type="file" accept=".json,application/json"></div>
+</header>
+<div class="bench">
+  <section class="tray card" aria-labelledby="tray-heading">
+    <div class="row"><h2 id="tray-heading">Tray</h2><div class="row stock"><select id="stock" aria-label="Grain stock"><option value="kite">Kite</option><option value="loam">Loam</option></select><button id="mount">Mount</button></div></div>
+    <div class="bed"><div class="port north">N <output id="n">0</output></div><div class="port east">E <output id="e">0</output></div><div class="port south">S <output id="s">0</output></div><div class="port west">W <output id="w">0</output></div><div id="cells" class="cells" aria-label="Tray cells"></div></div>
+    <p id="selection" class="selection" aria-live="polite"></p>
+    <div class="row controls"><button id="apply" class="primary">Fire selected</button><button id="all">Fire all ready</button></div>
+  </section>
+  <aside>
+    <section class="card" aria-labelledby="run-heading"><h2 id="run-heading">Run</h2>
+      <dl class="metrics"><div><dt>Beats</dt><dd id="beats">0</dd></div><div><dt>Peak load</dt><dd id="peak">0</dd></div><div><dt>Grains left</dt><dd id="left">0</dd></div></dl>
+      <div class="files outputs"><button id="legacy">Old frame PNG</button><button id="csv">Beat CSV</button></div>
+    </section>
+    <section class="card log" aria-labelledby="log-heading"><h2 id="log-heading">Edge discharge by beat</h2><div class="table-wrap"><table><thead><tr><th>Beat</th><th>Cells</th><th>N</th><th>E</th><th>S</th><th>W</th><th>Load</th></tr></thead><tbody id="log"></tbody></table></div></section>
+  </aside>
+</div>
+<p id="status" role="status"></p>
+<canvas id="native" width="5" height="5" hidden></canvas>
+</main>
+</body>
+</html>

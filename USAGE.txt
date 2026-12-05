@@ -1,0 +1,16 @@
+GRAIN FALL
+
+Run python3 -m http.server 8000 in this folder and open http://localhost:8000.
+
+Mount a tray, then click any ready cells and use Fire selected. Fire all ready
+uses every cell holding at least four grains when the beat starts. Each fired
+cell sends one grain toward each of its four sides. The ports count the grains
+that leave the tray. The Run section records beat count, peak combined edge
+load and grains left. The beat table gives each edge's actual contribution.
+
+Old frame PNG captures the current grain counts and cumulative port totals.
+Beat CSV lists actual beats with edge counts and the nine resulting cell counts.
+Save run and Open run carry completed beats between browsers. A highlighted
+selection applies only to the next beat and is cleared after it fires.
+
+Tests run with node --test test/fall.test.mjs.
