@@ -1,0 +1,14 @@
+{
+  "name": "grain-fall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grain Fall tray with the Kite intake-shift comparison and independent old-warehouse station",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test",
+    "test:fall": "node --test test/fall.test.mjs",
+    "test:shift": "node --test test/shift.test.mjs",
+    "verify": "node tools/verify-shift.mjs"
+  }
+}

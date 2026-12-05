@@ -2,6 +2,7 @@ import {names,sides} from './stock.mjs';
 import {mount,advance,snapshot} from './press.mjs';
 import {oldFrame,frameSize,readingsCsv} from './records.mjs';
 import {save,reopen} from './archive.mjs';
+import {initShift} from './shift.mjs';
 
 const byId=id=>document.getElementById(id);
 const pending=new Set();
@@ -41,6 +42,63 @@ function fire(picks){
   render();
 }
 
+// Guided reproduction of a solver-provided Kite plan. Every guided beat goes
+// through the same fire() -> advance() -> topple() path as manual play, so the
+// real eligibility checks and beat records apply; free selection stays live.
+const guideBar=byId('guide-bar');
+const guideText=byId('guide-text');
+let guide=null;
+
+function updateGuideUi(){
+  if(!guide){guideBar.hidden=true;return;}
+  guideBar.hidden=false;
+  const next=guide.picks[guide.cursor];
+  guideText.textContent=`${guide.title} · 进度 ${guide.cursor}/${guide.picks.length}`+
+    (next?` · 下一拍实选 ${next.map(index=>names[index]).join('')}`:' · 方案已全部执行完，可用 CSV/PNG/存开档复核');
+  byId('guide-next').disabled=!next;
+  byId('guide-run').disabled=!next;
+}
+
+function guidePlan({title,picks}){
+  state=mount('kite');
+  pending.clear();
+  guide={title,picks:picks.map(beat=>[...beat]),cursor:0};
+  status(`引导复现已载入「${title}」：用主盘真控制逐拍执行；也可自由点选后 Fire selected，偏离后引导会在真规则处报错。`);
+  render();
+  updateGuideUi();
+}
+
+function guideStep(){
+  if(!guide) return;
+  const picks=guide.picks[guide.cursor];
+  try{
+    fire([...picks]);
+    guide.cursor+=1;
+    if(guide.cursor>=guide.picks.length){
+      status(`引导方案 ${guide.picks.length} 拍已由真规则执行完毕；Beat CSV、Old frame PNG、Save/Open 均应与收料对照证据一致。`);
+    }else{
+      status(`引导第 ${guide.cursor} 拍完成（实选 ${picks.map(index=>names[index]).join('')}）；可继续下一拍，或自由改选。`);
+    }
+  }catch(error){
+    status(`引导下一拍在当前真状态下不合法（可能已自由改选）：${error.message}`);
+    guide=null;
+  }
+  updateGuideUi();
+}
+
+byId('guide-next').addEventListener('click',guideStep);
+byId('guide-run').addEventListener('click',()=>{
+  while(guide&&guide.cursor<guide.picks.length){
+    guideStep();
+    if(!guide) break;
+  }
+});
+byId('guide-stop').addEventListener('click',()=>{
+  guide=null;
+  updateGuideUi();
+  status('已取消引导；主盘状态保留，可继续自由操作。');
+});
+
 for(const [index,name] of names.entries()){
   const cell=document.createElement('button');
   cell.id=`cell-${name}`;
@@ -70,6 +128,8 @@ byId('all').addEventListener('click',()=>fire(snapshot(state).ready));
 byId('mount').addEventListener('click',()=>{
   state=mount(byId('stock').value);
   pending.clear();
+  guide=null;
+  updateGuideUi();
   status('');
   render();
 });
@@ -87,6 +147,8 @@ byId('open').addEventListener('change',async event=>{
     if(!file) return;
     state=reopen(await file.text());
     pending.clear();
+    guide=null;
+    updateGuideUi();
     status('Run opened.');
     render();
   }catch{
@@ -96,3 +158,4 @@ byId('open').addEventListener('change',async event=>{
   }
 });
 render();
+initShift({guidePlan});

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Grain Fall</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="src/panel.mjs"></script>
@@ -19,6 +20,14 @@
     <div class="bed"><div class="port north">N <output id="n">0</output></div><div class="port east">E <output id="e">0</output></div><div class="port south">S <output id="s">0</output></div><div class="port west">W <output id="w">0</output></div><div id="cells" class="cells" aria-label="Tray cells"></div></div>
     <p id="selection" class="selection" aria-live="polite"></p>
     <div class="row controls"><button id="apply" class="primary">Fire selected</button><button id="all">Fire all ready</button></div>
+    <div id="guide-bar" class="guide-bar" lang="zh-CN" hidden>
+      <span id="guide-text" class="guide-text"></span>
+      <div class="guide-actions">
+        <button id="guide-next" type="button">执行引导下一拍</button>
+        <button id="guide-run" type="button">引导跑完</button>
+        <button id="guide-stop" type="button">取消引导</button>
+      </div>
+    </div>
   </section>
   <aside>
     <section class="card" aria-labelledby="run-heading"><h2 id="run-heading">Run</h2>
@@ -28,6 +37,20 @@
     <section class="card log" aria-labelledby="log-heading"><h2 id="log-heading">Edge discharge by beat</h2><div class="table-wrap"><table><thead><tr><th>Beat</th><th>Cells</th><th>N</th><th>E</th><th>S</th><th>W</th><th>Load</th></tr></thead><tbody id="log"></tbody></table></div></section>
   </aside>
 </div>
+
+<section class="shift" id="shift" lang="zh-CN" aria-labelledby="shift-heading">
+  <div class="card shift-card">
+    <div class="shift-head">
+      <h2 id="shift-heading">收料班次 · Kite 同源合法完成对照与独立旧仓接台</h2>
+      <p class="shift-lead">业务只收<strong>同一份 Kite 原盘</strong>合法完成的记录。下面两套方案都由项目现有真实翻杯规则穷举求得（拍初资格、每杯当拍最多一次、新到粒下一拍才合格、不许凭终盘补写历史），并已用真状态 <code>advance</code> 逐拍执行。值班员可在每张方案卡重置后逐拍复现，或用上方主盘自由点选 / Fire all ready / 引导按钮复现，再用 Beat CSV、Old frame PNG、Save/Open 逐拍复核。</p>
+    </div>
+    <div id="plan-cards" class="plan-grid"></div>
+    <div id="tradeoff" class="block-card"></div>
+    <div id="samephoto" class="block-card"></div>
+    <div id="warehouse" class="block-card warehouse-block"></div>
+  </div>
+</section>
+
 <p id="status" role="status"></p>
 <canvas id="native" width="5" height="5" hidden></canvas>
 </main>
