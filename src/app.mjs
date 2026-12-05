@@ -4,6 +4,7 @@ import {interval,sample} from './transfer.mjs';
 import {mount,read,turn} from './bench.mjs';
 import {compare,height,plate,width} from './plates.mjs';
 import {csv,open,save} from './archive.mjs';
+import {initOrders} from './orderApp.mjs';
 const $=id=>document.getElementById(id);
 const fmt=(x,n=3)=>((Math.round(x*10**n)/10**n)||0).toFixed(n);
 let current=mount('working','open',105),kept=[];
@@ -51,3 +52,4 @@ loadFile('file',async f=>{
  try{if(image.width!==width||image.height!==height)throw new RangeError('Use a native 24 × 8 plate.');const ctx=native().getContext('2d');ctx.drawImage(image,0,0);const result=compare(selected(),$('role').value,ctx.getImageData(0,0,width,height).data);note('audit',result,result.includes('disagrees'));}finally{image.close();}
 });
 render();
+initOrders();

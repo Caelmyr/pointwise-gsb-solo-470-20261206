@@ -29,3 +29,66 @@ export function compare(state,role,provided){
  }
  return missing?'Awaiting original pixels.':'Original plate verified.';
 }
+
+// Work-order originals reuse the native 24 × 8 sheet. Every original pixel of
+// the ordinary plate is kept; the order header occupies unused cells so the row
+// and column coordinates of all existing joint and drive fields stay put.
+const stampCells=Object.freeze([
+ [1,0,'shift',1],[2,0,'edition',1],[3,0,'arcSign',1],[4,0,'start',1],[5,0,'target',1],[6,0,'moves',1],[7,0,'floor',100],
+]);
+export function orderPlate(order,role){
+ const buf=plate(order.actual,role).slice();
+ const values={shift:Number(order.shift),edition:order.edition,arcSign:order.sign,start:order.initial,target:order.target,moves:order.movesPlanned,floor:order.floor};
+ const put=(x,y,p)=>{const i=(y*width+x)*4;for(let k=0;k<4;k++)buf[i+k]=p[k];};
+ for(const [x,y,key,scale] of stampCells)put(x,y,code(values[key],90+stampCells.findIndex(c=>c[2]===key),scale));
+ return buf;
+}
+export function decodeHeader(provided){
+ if(provided.length!==width*height*4)throw new RangeError('Use a native 24 × 8 plate.');
+ const at=(x,y)=>{const i=(y*width+x)*4;return provided[i]*256+provided[i+1]-32768;};
+ const out={};
+ for(const [x,y,key] of stampCells){
+  const alpha=provided[(y*width+x)*4+3];
+  if(alpha===0)return null;
+  out[key]=at(x,y);
+ }
+ out.floor=out.floor/100;
+ return out;
+}
+function headerOf(order){
+ return {shift:Number(order.shift),edition:order.edition,arcSign:order.sign,start:order.initial,target:order.target,moves:order.movesPlanned,floor:order.floor};
+}
+// A received original may be swapped in alone: its mechanical pixels are checked
+// against the live order, and its header is checked against the shift identity.
+// The stamped header cells are not mechanical fields, so they are excluded from
+// the closure comparison and audited separately.
+export function compareOrderPlate(order,role,provided){
+ if(provided.length!==width*height*4)throw new RangeError('Use a native 24 × 8 plate.');
+ const expected=plate(order.actual,role);
+ const stamped=new Set(stampCells.map(([x,y])=>y*width+x));
+ let missing=false;
+ for(let idx=0;idx<width*height;idx++){
+  const i=idx*4;
+  if(stamped.has(idx))continue;
+  if(provided[i+3]===0){missing=true;continue;}
+  if(provided.slice(i,i+4).some((n,j)=>n!==expected[i+j]))return 'Plate disagrees with this original.';
+ }
+ const header=decodeHeader(provided);
+ if(header===null)return missing?'Awaiting original pixels.':'Plate disagrees with this original.';
+ const want=headerOf(order);
+ if(Object.keys(want).some(k=>header[k]!==want[k]))return 'Plate shift, edition or arc disagrees with this order.';
+ return missing?'Awaiting original pixels.':'Original plate verified.';
+}
+// The two upgraded originals of one shift are checked together: both must carry
+// the identical shift number, edition and exact arc before either is accepted.
+export function verifyOrderPair(order,joints,drive){
+ const results={
+  joints:compareOrderPlate(order,'joints',joints),
+  drive:compareOrderPlate(order,'drive',drive),
+ };
+ const hj=decodeHeader(joints),hd=decodeHeader(drive);
+ let paired=false;
+ if(hj&&hd&&['shift','edition','arcSign','start','target','moves','floor'].every(k=>hj[k]===hd[k]))paired=true;
+ const awaiting=[results.joints,results.drive].includes('Awaiting original pixels.');
+ return {...results,paired,status:!paired?'Plate pair does not share one shift identity and arc.':awaiting?'Awaiting original pixels.':'Order pair verified.'};
+}
